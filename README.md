@@ -38,6 +38,38 @@ See the [installation](https://dss-extensions.org/OpenDSSDirect.py/notebooks/Ins
 
 Updating from pre-v0.9 versions? [See the upgrade guide for recommendations.](https://dss-extensions.org/OpenDSSDirect.py/updating_to_0.9.html)
 
+## Downloading example circuits
+
+The `dss.examples` helper included with DSS-Python can download a snapshot of
+the [electricdss-tst](https://github.com/dss-extensions/electricdss-tst)
+repository. The first download requires internet access and creates an
+`electricdss-tst` folder under the directory you choose:
+
+```python
+from pathlib import Path
+from dss.examples import download_repo_snapshot
+import opendssdirect as dss
+
+examples = download_repo_snapshot(
+    Path("examples"), repo_name="electricdss-tst", use_version=False
+)
+if examples is None:
+    raise RuntimeError("A temporary download folder already exists; inspect it before retrying.")
+
+model = examples / "Version8/Distrib/IEEETestCases/13Bus/IEEE13Nodeckt.dss"
+if not model.is_file():
+    raise FileNotFoundError(f"Example circuit not found: {model}")
+
+dss.Text.Command(f'compile "{model}"')
+print("Converged:", dss.Solution.Converged())
+```
+
+With `use_version=False`, the helper downloads the current `master` snapshot;
+the circuit data can change over time. If the destination already exists, it
+is reused rather than updated. The circuit file can then be used without
+downloading it again. See the [Saving notebook](docs/notebooks/Saving.ipynb)
+for another example.
+
 ## Troubleshooting
 
 It is recommended to use `conda` to install pandas, which is currently a dependency of this package.
